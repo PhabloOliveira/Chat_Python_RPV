@@ -40,5 +40,7 @@ class ConnectionManager:
                 return list(self.salas[sala_id].values())
             return []    
 
+
+
 #inicializando
 manager = ConnectionManager()

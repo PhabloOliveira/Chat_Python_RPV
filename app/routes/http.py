@@ -21,9 +21,10 @@ async def list_salas():
 async def history(sala_id: str):
     return {"message": "Aqui teremos o histórico"}
 
-
-@router.get("/teste")
-async def teste():
-    salvar_mensagem(1, "carlosh", "oi oi oi sadsadsad")
-
-    return {"message": "Aqui teremos o histórico"}
+@router.delete("/usuarios/{sala_id}/{nickname}")
+async def desconectar(sala_id: str, nickname: str):
+    desconectado = await manager.desconectar_usuario(sala_id, nickname)
+    if desconectado:
+        return {"message": "Desconectado"}
+    else:
+        return {"message": "Não foi possível desconectar " + nickname + " da sala " + sala_id}

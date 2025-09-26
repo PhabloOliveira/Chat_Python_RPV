@@ -7,14 +7,16 @@
     <title>Chat WebSocket</title>
     <style>
         body {
-            margin:20px;
+            margin: 20px;
         }
-        #chat { 
-            border: 1px solid #ccc; 
-            padding: 10px; 
-            height: 300px; 
+
+        #chat {
+            border: 1px solid #ccc;
+            padding: 10px;
+            height: 300px;
             overflow-y: scroll;
         }
+
         #mensagem {
             width: 80%;
         }
@@ -35,6 +37,7 @@
         Nickname: <input type="text" id="nickname" value="Usuário">
     </label>
     <button id="entrar">Entrar</button>
+    <button id="sair">Sair</button>
 
     <br><br>
 
@@ -57,7 +60,7 @@
         const nicknameInput = document.getElementById("nickname");
         const mensagemInput = document.getElementById("mensagem");
 
-        function adicionarMensagem(msg){
+        function adicionarMensagem(msg) {
             const p = document.createElement('p');
             p.textContent = msg;
             chatDiv.appendChild(p);
@@ -67,17 +70,17 @@
         document.getElementById("entrar").onclick = () => {
             const sala = salaInput.value;
             const nickname = nicknameInput.value;
-            ws = new WebSocket(`ws://192.168.254.217:8000/ws/${sala}?nickname=${nickname}`);
+            ws = new WebSocket(`ws://127.0.0.1:8000/ws/${sala}?nickname=${nickname}`);
             ws.onopen = () => adicionarMensagem("Conectando à sala " + sala);
 
             ws.onmessage = (event) => {
                 const msg = event.data;
                 adicionarMensagem(msg);
-                if(msg.startsWith("[sistema] Usuários")){
-                    users = msg.replace("[sistema] Usuários na sala "+ sala +": ", "");
+                if (msg.startsWith("[sistema] Usuários")) {
+                    users = msg.replace("[sistema] Usuários na sala " + sala + ": ", "");
                     listaDeUsuariosSpan.textContent = users
                 }
-                if(msg.startsWith("[sistema] Novo usuário:")){
+                if (msg.startsWith("[sistema] Novo usuário:")) {
                     user = msg.replace("[sistema] Novo usuário:", "");
                     alert(user)
                 }
@@ -87,8 +90,8 @@
 
         };
 
-        document.getElementById("enviar").onclick = () =>{
-            if (ws && ws.readyState === WebSocket.OPEN){
+        document.getElementById("enviar").onclick = () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
                 const msg = mensagemInput.value;
                 ws.send(msg);
                 //adicionarMensagem(msg); //retirar depois
@@ -96,6 +99,20 @@
             }
         };
 
+        document.getElementById("sair").addEventListener("click", async () => {
+            const salaInput = document.getElementById("sala");
+            const sala_id = salaInput.value;
+
+            const nicknameInput = document.getElementById("nickname");
+            const nickname = nicknameInput.value;
+            
+
+            const resposta = await fetch(`http://127.0.0.1:8000/usuarios/${sala_id}/${nickname}`, {
+                'method': 'DELETE'
+            });
+
+            alert("Você saiu da sala " + salaInput.value);
+        });
 
 
     </script>
